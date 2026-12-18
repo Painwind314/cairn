@@ -67,14 +67,11 @@ Timer {
     readonly property Connections resetWatch: Connections {
         target: tracker
         function onPositionsReset() {
+            if (!memo._useLayer)
+                return
             memo.armed = false
             memo.stop()
-            if (memo._useLayer) {
-                memo.window.moveOverlay(memo.window.defaultX, memo.window.defaultY)
-            } else if (memo.window.defaultX !== undefined) {
-                memo.window.x = memo.window.defaultX
-                memo.window.y = memo.window.defaultY
-            }
+            memo.window.moveOverlay(memo.window.defaultX, memo.window.defaultY)
             memo.armed = true
         }
     }

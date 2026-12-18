@@ -1700,11 +1700,11 @@ class TrackerBridge(QObject):
 
     @Property(bool, constant=True)
     def layerShellRelevant(self) -> bool:
-        """Session Wayland hors GNOME avec layer-shell-qt installé."""
-        from .layer_shell import is_layer_shell_available
+        """Session Niri Wayland avec layer-shell-qt installé."""
+        from .layer_shell import is_layer_shell_available, is_niri
 
         return bool(os.environ.get("WAYLAND_DISPLAY")) \
-            and "GNOME" not in os.environ.get("XDG_CURRENT_DESKTOP", "").upper() \
+            and is_niri() \
             and is_layer_shell_available()
 
     @Property(bool, notify=changed)

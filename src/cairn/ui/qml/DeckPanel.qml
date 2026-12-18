@@ -420,7 +420,7 @@ OverlayWindow {
         opponentSide: false
         overlayX: Math.max(0, Math.round(root.posX - width - 8))
         overlayY: Math.max(0, Math.round(Math.min(root.posY + 40, Screen.height - height - 20)))
-        x: overlayX
-        y: overlayY
+        x: root.layerShellActive ? overlayX : root.x - width - 8
+        y: root.layerShellActive ? overlayY : Math.min(root.y + 40, Screen.height - height - 20)
     }
 }

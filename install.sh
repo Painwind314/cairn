@@ -78,9 +78,10 @@ fi
 say "Installation dans $VENV"
 mkdir -p "$(dirname "$VENV")" "$BIN" "$APPS" "$ICONS"
 VENV_ARGS=()
-# Réutiliser PySide6 système s'il est installé : cela permet aussi de charger
-# le plugin système layer-shell-qt (org.kde.layershell) pour les overlays Wayland.
-if "$PY" -c 'import PySide6' 2>/dev/null; then
+# Sous Niri, réutiliser PySide6 système s'il est installé pour accéder au
+# plugin système layer-shell-qt (org.kde.layershell).
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *[Nn][Ii][Rr][Ii]* || -n "${NIRI_SOCKET:-}" ]] \
+   && "$PY" -c 'import PySide6' 2>/dev/null; then
     VENV_ARGS+=(--system-site-packages)
 fi
 [[ -d "$VENV" ]] || "$PY" -m venv "${VENV_ARGS[@]}" "$VENV"

@@ -124,7 +124,7 @@ FloatingWindow {
         anchorLeft: false
         overlayX: Math.max(0, Math.round(pop.posX + pop.width + 8))
         overlayY: Math.max(0, Math.round(Math.min(pop.posY, Screen.height - height - 20)))
-        x: overlayX
-        y: overlayY
+        x: pop.layerShellActive ? overlayX : pop.x + pop.width + 8
+        y: pop.layerShellActive ? overlayY : Math.min(pop.y, Screen.height - height - 20)
     }
 }

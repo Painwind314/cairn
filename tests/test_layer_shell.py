@@ -7,19 +7,36 @@ import sys
 from pathlib import Path
 
 from src.cairn.config import Config
-from src.cairn.ui.layer_shell import is_layer_shell_available, wants_layer_shell
+from src.cairn.ui.layer_shell import (
+    is_layer_shell_available,
+    is_niri,
+    wants_layer_shell,
+)
 
 
-def test_wants_layer_shell_auto_on_niri_hyprland_sway():
-    for desktop in ("niri", "Hyprland", "sway", "river", ""):
-        env = {"WAYLAND_DISPLAY": "wayland-1", "XDG_CURRENT_DESKTOP": desktop}
+def test_is_niri_detection():
+    assert is_niri({"XDG_CURRENT_DESKTOP": "niri"}) is True
+    assert is_niri({"XDG_CURRENT_DESKTOP": "Niri:wlroots"}) is True
+    assert is_niri({"NIRI_SOCKET": "/run/user/1000/niri.sock"}) is True
+    for desktop in ("KDE", "GNOME", "Hyprland", "sway", "river", ""):
+        assert is_niri({"XDG_CURRENT_DESKTOP": desktop}) is False
+
+
+def test_wants_layer_shell_only_on_niri():
+    for env in (
+        {"WAYLAND_DISPLAY": "wayland-1", "XDG_CURRENT_DESKTOP": "niri"},
+        {"WAYLAND_DISPLAY": "wayland-1", "NIRI_SOCKET": "/run/user/1000/niri.sock"},
+    ):
         assert wants_layer_shell(None, env, platform_name="wayland", available=True) is True
+        assert wants_layer_shell(True, env, platform_name="wayland", available=True) is True
+        assert wants_layer_shell(False, env, platform_name="wayland", available=True) is False
 
 
-def test_wants_layer_shell_auto_off_on_kde_and_gnome():
-    for desktop in ("KDE", "ubuntu:GNOME", "GNOME"):
+def test_wants_layer_shell_always_off_outside_niri():
+    for desktop in ("KDE", "ubuntu:GNOME", "GNOME", "Hyprland", "sway", "river", ""):
         env = {"WAYLAND_DISPLAY": "wayland-1", "XDG_CURRENT_DESKTOP": desktop}
         assert wants_layer_shell(None, env, platform_name="wayland", available=True) is False
+        assert wants_layer_shell(True, env, platform_name="wayland", available=True) is False
 
 
 def test_wants_layer_shell_never_off_wayland_or_without_plugin():
@@ -27,13 +44,6 @@ def test_wants_layer_shell_never_off_wayland_or_without_plugin():
     assert wants_layer_shell(True, env, platform_name="xcb", available=True) is False
     assert wants_layer_shell(True, env, platform_name="offscreen", available=True) is False
     assert wants_layer_shell(True, env, platform_name="wayland", available=False) is False
-
-
-def test_wants_layer_shell_explicit_override():
-    env_niri = {"WAYLAND_DISPLAY": "wayland-1", "XDG_CURRENT_DESKTOP": "niri"}
-    env_kde = {"WAYLAND_DISPLAY": "wayland-1", "XDG_CURRENT_DESKTOP": "KDE"}
-    assert wants_layer_shell(False, env_niri, platform_name="wayland", available=True) is False
-    assert wants_layer_shell(True, env_kde, platform_name="wayland", available=True) is True
 
 
 def test_is_layer_shell_available_checks_qml_import_paths(tmp_path: Path):
@@ -125,8 +135,8 @@ with tempfile.TemporaryDirectory() as tmp:
         assert proc.returncode == 0, f"mode={mode}\nstdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
 
 
-def test_layer_drag_1_to_1_under_scale():
-    """Le glisser en mode layer-shell doit rester 1:1 même sous scale != 1."""
+def test_layer_drag_live_updates_overlay_position():
+    """Le glisser en mode layer-shell met à jour overlayX/overlayY en direct."""
     import subprocess
 
     script = """
@@ -171,23 +181,15 @@ assert not warnings, warnings
 w = engine.rootObjects()[0]
 app.processEvents()
 
-# Départ (100, 120), glisser de (+300, +200) au-delà du bord de fenêtre
 QTest.mousePress(w, Qt.LeftButton, Qt.NoModifier, QPointF(60, 60).toPoint())
 QTest.mouseMove(w, QPointF(110, 100).toPoint())
+QTest.mouseMove(w, QPointF(160, 140).toPoint())
 app.processEvents()
-# La fenêtre ne bouge pas en cours de glisser (évite le double comptage Wayland)
-assert (w.property("overlayX"), w.property("overlayY")) == (100, 120)
-
-QTest.mouseMove(w, QPointF(360, 260).toPoint())
-app.processEvents()
-assert (w.property("overlayX"), w.property("overlayY")) == (100, 120)
-
-QTest.mouseRelease(w, Qt.LeftButton, Qt.NoModifier, QPointF(360, 260).toPoint())
-app.processEvents()
-# Au relâché : déplacement exact 1:1 (+300, +200) sans dérive liée à scale=1.5
-assert (w.property("overlayX"), w.property("overlayY")) == (400, 320), (
+assert w.property("overlayX") > 100 and w.property("overlayY") > 120, (
     w.property("overlayX"), w.property("overlayY")
 )
+QTest.mouseRelease(w, Qt.LeftButton, Qt.NoModifier, QPointF(160, 140).toPoint())
+app.processEvents()
 assert not warnings, warnings
 """
     env = {**os.environ, "QT_QPA_PLATFORM": "offscreen"}

@@ -48,9 +48,9 @@ class Config:
     # None = automatique (oui sous GNOME). Pris en compte au lancement.
     xwayland: bool | None = None
     # Utiliser la couche Wayland wlr-layer-shell (LayerOverlay) pour rester
-    # au-dessus d'un jeu en vrai plein écran sous Niri, Hyprland, Sway…
+    # au-dessus d'un jeu en vrai plein écran sous Niri uniquement.
     # Requiert layer-shell-qt (module QML org.kde.layershell).
-    # None = automatique (oui sous Wayland hors KDE/GNOME si disponible).
+    # None = automatique (oui sous Niri si disponible ; inactif ailleurs).
     layer_shell: bool | None = None
     language: str = "fr"  # "fr" | "en" | "zh"
     hs_prefix: str = ""  # force le prefix Wine/Proton si la détection se trompe

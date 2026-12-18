@@ -225,7 +225,7 @@ FloatingWindow {
         opponentSide: true
         overlayX: Math.max(0, Math.round(Math.min(Math.max(0, hand.posX), Screen.width - width - 8)))
         overlayY: Math.max(0, Math.round(hand.posY + hand.height + 6))
-        x: overlayX
-        y: overlayY
+        x: hand.layerShellActive ? overlayX : Math.min(Math.max(0, hand.x), Screen.width - width - 8)
+        y: hand.layerShellActive ? overlayY : hand.y + hand.height + 6
     }
 }

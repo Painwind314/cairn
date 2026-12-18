@@ -1,17 +1,14 @@
-"""Support Wayland ``wlr-layer-shell`` (couche ``overlay``) pour les panneaux.
+"""Support Wayland ``wlr-layer-shell`` (couche ``overlay``) pour Niri.
 
-Sous Niri (et autres compositeurs Wayland sans règle de promotion en couche
-overlay), une fenêtre plein écran recouvre toutes les fenêtres ``xdg_toplevel``
+Sous Niri, une fenêtre plein écran recouvre toutes les fenêtres ``xdg_toplevel``
 — même flottantes. La seule surface affichée au-dessus d'un jeu en vrai plein
 écran est une surface ``zwlr_layer_surface_v1`` placée sur la couche
 ``LayerOverlay``.
 
-Ce module détecte si ``org.kde.layershell`` (paquet ``layer-shell-qt``) est
-disponible pour Qt6, décide s'il faut l'activer, et enregistre le type QML
-``Cairn.Shell 1.0 / OverlayWindow`` pointant soit vers
-``OverlayWindowLayer.qml`` (layer-shell actif), soit vers
-``OverlayWindowPlain.qml`` (fenêtre Qt classique, repli transparent si
-``layer-shell-qt`` n'est pas installé).
+Ce module ne s'active que dans une session Niri (détectée via
+``XDG_CURRENT_DESKTOP`` ou ``NIRI_SOCKET``) lorsque ``org.kde.layershell``
+(paquet ``layer-shell-qt``) est disponible pour Qt6. Partout ailleurs,
+``OverlayWindow`` reste une fenêtre Qt classique (``OverlayWindowPlain.qml``).
 """
 
 from __future__ import annotations
@@ -23,6 +20,15 @@ from pathlib import Path
 QML_DIR = Path(__file__).resolve().parent / "qml"
 _PLAIN_QML = QML_DIR / "OverlayWindowPlain.qml"
 _LAYER_QML = QML_DIR / "OverlayWindowLayer.qml"
+
+
+def is_niri(env: Mapping[str, str] | None = None) -> bool:
+    """Vrai si la session courante tourne sous le compositeur Niri."""
+    env_map = os.environ if env is None else env
+    if env_map.get("NIRI_SOCKET"):
+        return True
+    desktop = env_map.get("XDG_CURRENT_DESKTOP", "").lower()
+    return "niri" in desktop
 
 
 def is_layer_shell_available(
@@ -74,12 +80,13 @@ def wants_layer_shell(
 ) -> bool:
     """Faut-il placer les overlays Cairn sur la couche Wayland ``overlay`` ?
 
-    Jamais hors Wayland (X11/XWayland/offscreen), ni si ``layer-shell-qt`` est
-    absent. En mode automatique (``choice is None``) : actif sous Wayland hors
-    KDE (KWin a ses règles ``cairn-*``) et hors GNOME (Mutter n'implémente pas
-    ``wlr-layer-shell``) — donc Niri, Hyprland, Sway, River, etc.
+    Actif uniquement sous Niri en Wayland natif lorsque ``layer-shell-qt`` est
+    disponible (``choice is None`` → activé par défaut sous Niri ; ``False``
+    le désactive). Hors Niri, toujours faux.
     """
     env_map = os.environ if env is None else env
+    if not is_niri(env_map):
+        return False
     plat = _current_platform_name(env_map) if platform_name is None else platform_name
     if not plat.startswith("wayland"):
         return False
@@ -88,9 +95,6 @@ def wants_layer_shell(
         return False
     if choice is not None:
         return bool(choice)
-    desktop = env_map.get("XDG_CURRENT_DESKTOP", "").upper()
-    if "KDE" in desktop or "GNOME" in desktop:
-        return False
     return True
 
 

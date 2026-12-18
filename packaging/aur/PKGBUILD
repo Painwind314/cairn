@@ -10,7 +10,7 @@ depends=('python' 'pyside6')
 makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
 checkdepends=('python-pytest')
 optdepends=('kwin: window rules that keep the overlays above a fullscreen game'
-            'layer-shell-qt: Wayland overlay layer above fullscreen games on Niri, Hyprland, Sway')
+            'layer-shell-qt: Wayland overlay layer above fullscreen games on Niri')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('f9414f543e7cbdc53285d6aeceb5d9cc54fd3a5e1923e04e022603c40663324b')
 

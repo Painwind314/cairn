@@ -277,7 +277,7 @@ OverlayWindow {
         anchorLeft: false
         overlayX: Math.max(0, Math.round(opp.posX + opp.width + 8))
         overlayY: Math.max(0, Math.round(Math.min(opp.posY + 40, Screen.height - height - 20)))
-        x: overlayX
-        y: overlayY
+        x: opp.layerShellActive ? overlayX : opp.x + opp.width + 8
+        y: opp.layerShellActive ? overlayY : Math.min(opp.y + 40, Screen.height - height - 20)
     }
 }
