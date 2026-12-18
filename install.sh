@@ -77,7 +77,13 @@ fi
 # ---- environnement isolé ----------------------------------------------------
 say "Installation dans $VENV"
 mkdir -p "$(dirname "$VENV")" "$BIN" "$APPS" "$ICONS"
-[[ -d "$VENV" ]] || "$PY" -m venv "$VENV"
+VENV_ARGS=()
+# Réutiliser PySide6 système s'il est installé : cela permet aussi de charger
+# le plugin système layer-shell-qt (org.kde.layershell) pour les overlays Wayland.
+if "$PY" -c 'import PySide6' 2>/dev/null; then
+    VENV_ARGS+=(--system-site-packages)
+fi
+[[ -d "$VENV" ]] || "$PY" -m venv "${VENV_ARGS[@]}" "$VENV"
 "$VENV/bin/python" -m pip install --quiet --upgrade pip
 say "Récupération des dépendances (Qt/PySide6, ~100 Mo la première fois)…"
 "$VENV/bin/python" -m pip install --quiet "$ROOT"

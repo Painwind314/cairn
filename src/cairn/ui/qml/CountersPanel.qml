@@ -39,9 +39,7 @@ FloatingWindow {
         border.color: panel.line
         border.width: 1
 
-        // target: null — sinon le contenu dérive dans la fenêtre à chaque
-        // déplacement jusqu'à sortir du cadre
-        DragHandler { target: null; onActiveChanged: panel.grabbed(active) }
+        OverlayDragHandler { window: panel }
 
         Item {
             id: header

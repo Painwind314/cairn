@@ -72,7 +72,7 @@ FloatingWindow {
             opacity: 0.34
             border.color: hand.line
             border.width: 1
-            DragHandler { target: null; onActiveChanged: hand.grabbed(active) }
+            OverlayDragHandler { window: hand }
         }
 
         Item {
@@ -216,14 +216,16 @@ FloatingWindow {
         // à deux écrans, les panneaux se déplacent à la main mais pas les
         // aperçus : ils portent WindowTransparentForInput, la souris les
         // traverse et on ne peut pas les attraper (issue #1).
-        transientParent: hand
+        transientParent: hand.layerShellActive ? null : hand
         visible: hand.visible && (hand.hoverCard !== "" || hand.hoverNote !== "")
                  && !tracker.previewInPanel
         title: "Cairn · aperçu main"
         cardId: hand.hoverCard
         note: hand.hoverNote
         opponentSide: true
-        x: Math.min(Math.max(0, hand.x), Screen.width - width - 8)
-        y: hand.y + hand.height + 6
+        overlayX: Math.max(0, Math.round(Math.min(Math.max(0, hand.posX), Screen.width - width - 8)))
+        overlayY: Math.max(0, Math.round(hand.posY + hand.height + 6))
+        x: overlayX
+        y: overlayY
     }
 }

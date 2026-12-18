@@ -47,6 +47,11 @@ class Config:
     # overlays passaient sous Hearthstone et revenaient au centre (#11).
     # None = automatique (oui sous GNOME). Pris en compte au lancement.
     xwayland: bool | None = None
+    # Utiliser la couche Wayland wlr-layer-shell (LayerOverlay) pour rester
+    # au-dessus d'un jeu en vrai plein écran sous Niri, Hyprland, Sway…
+    # Requiert layer-shell-qt (module QML org.kde.layershell).
+    # None = automatique (oui sous Wayland hors KDE/GNOME si disponible).
+    layer_shell: bool | None = None
     language: str = "fr"  # "fr" | "en" | "zh"
     hs_prefix: str = ""  # force le prefix Wine/Proton si la détection se trompe
     # Vise directement un dossier Logs/, sans prefix : installations natives
@@ -155,6 +160,8 @@ class Config:
         cfg.preview_in_panel = None if dedans is None else bool(dedans)
         xw = data.get("xwayland")
         cfg.xwayland = None if xw is None else bool(xw)
+        ls = data.get("layer_shell")
+        cfg.layer_shell = None if ls is None else bool(ls)
         langue = data.get("language")
         cfg.language = langue if langue in ("fr", "en", "zh") else "fr"
         cfg.hs_prefix = str(data.get("hs_prefix") or "")

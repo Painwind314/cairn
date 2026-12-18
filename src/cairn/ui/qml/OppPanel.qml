@@ -1,17 +1,21 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
+import Cairn.Shell 1.0
 
 // Panneau ADVERSAIRE — côté gauche de l'écran (le panneau joueur est à droite).
-Window {
+OverlayWindow {
     id: opp
+    layerScope: "cairn-opp"
     readonly property real u: tracker.oppScale  // échelle réglée au launcher
-    width: 260 * u
+    width: Math.max(1, 260 * u)
     // grandit avec le contenu jusqu'au bas de l'écran, ensuite on défile
-    height: Math.min((Screen.height - 120) / u,
-                     Math.max(content.implicitHeight + 24, apercu.neededHeight)) * u
-    x: 24
-    y: 80
+    height: Math.max(1, Math.min((Screen.height - 120) / u,
+                     Math.max(content.implicitHeight + 24, apercu.neededHeight)) * u)
+    defaultX: 24
+    defaultY: 80
+    x: defaultX
+    y: defaultY
     visible: tracker.hsRunning && tracker.inGame && tracker.hasGame
              && tracker.oppPanelEnabled && oppList.count > 0
     title: "Cairn · adversaire"
@@ -69,11 +73,7 @@ Window {
 
                 // le déplacement de fenêtre vit dans l'en-tête : ailleurs il
                 // entrerait en conflit avec le défilement du corps
-                // (target: null — sinon le contenu dérive dans la fenêtre)
-                DragHandler {
-                    target: null
-                    onActiveChanged: if (active) opp.startSystemMove()
-                }
+                OverlayDragHandler { window: opp }
                 Rectangle { width: 4; height: 30; radius: 2; color: opp.danger }
                 ColumnLayout {
                     spacing: 0
@@ -268,14 +268,16 @@ Window {
         // à deux écrans, les panneaux se déplacent à la main mais pas les
         // aperçus : ils portent WindowTransparentForInput, la souris les
         // traverse et on ne peut pas les attraper (issue #1).
-        transientParent: opp
+        transientParent: opp.layerShellActive ? null : opp
         visible: opp.visible && opp.hoverCard !== "" && !tracker.previewInPanel
         title: "Cairn · aperçu adversaire"
         cardId: opp.hoverCard
         note: opp.hoverNote
         opponentSide: true
         anchorLeft: false
-        x: opp.x + opp.width + 8
-        y: Math.min(opp.y + 40, Screen.height - height - 20)
+        overlayX: Math.max(0, Math.round(opp.posX + opp.width + 8))
+        overlayY: Math.max(0, Math.round(Math.min(opp.posY + 40, Screen.height - height - 20)))
+        x: overlayX
+        y: overlayY
     }
 }

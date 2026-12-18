@@ -1,21 +1,19 @@
 import QtQuick
+import Cairn.Shell 1.0
 
 // Base de tous les widgets flottants : sans bordure, au-dessus du jeu,
 // déplaçable, et qui retient où on l'a posé.
 //
-// Persistance : sous Wayland un client ne peut ni se placer ni connaître sa
-// position — c'est la règle KWin « cairn-pos-<widget> » en mode Remember (4)
-// qui fait le travail, et elle le fait très bien (cf. tools/install_kwin_rule.sh).
-// PositionMemory est le repli pour X11 et XWayland : là, le QML se place
-// lui-même au démarrage. Les deux mécanismes se recouvrent sans se
-// contredire — celui qui répond en premier gagne, et il donne la même réponse.
-Window {
+// Persistance : sous Wayland xdg-shell (KWin), c'est la règle « cairn-pos-* »
+// en mode Remember (4) qui fait le travail (cf. tools/install_kwin_rule.sh).
+// Sous X11, XWayland et Wayland layer-shell (Niri, Hyprland, Sway),
+// PositionMemory place et mémorise la fenêtre directement.
+OverlayWindow {
     id: win
 
     // clé de persistance ET suffixe de la règle KWin ; doit rester stable
     required property string widgetName
-    property int defaultX: 0
-    property int defaultY: 0
+    layerScope: "cairn-" + widgetName
     readonly property real u: tracker.barScale
 
     color: "transparent"
@@ -44,10 +42,9 @@ Window {
     // position retenue : la remet au lancement, la note quand elle change
     PositionMemory { window: win; name: win.widgetName }
 
-    // Le déplacement est confié au compositeur ; la nouvelle position est
-    // retenue par PositionMemory quand elle arrive, pas ici (cf. #9).
+    // Gardé pour compatibilité : les widgets utilisent OverlayDragHandler.
     function grabbed(active) {
-        if (active)
+        if (active && !win.layerShellActive)
             win.startSystemMove()
     }
 }

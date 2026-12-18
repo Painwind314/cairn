@@ -29,7 +29,7 @@ FloatingWindow {
         border.color: clock.line
         border.width: 1
 
-        DragHandler { target: null; onActiveChanged: clock.grabbed(active) }
+        OverlayDragHandler { window: clock }
 
         // Ancrages plutôt qu'un Row à ressort : la durée de partie est calée à
         // DROITE, sans quoi elle sortait du cadre dès qu'elle passait l'heure

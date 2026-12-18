@@ -86,6 +86,12 @@ Window {
         "xwaylandHint": ["Pour GNOME : sous Wayland, les fenêtres ne peuvent ni rester au-dessus du jeu ni retenir leur place. Prend effet au prochain lancement de Cairn.",
                          "For GNOME: under Wayland, windows can neither stay above the game nor keep their place. Takes effect next time Cairn starts.",
                          "适用于 GNOME：在 Wayland 下，窗口既无法保持在游戏上方，也记不住位置。下次启动 Cairn 时生效。"],
+        "layerShell": ["Couche overlay Wayland (layer-shell)",
+                       "Wayland overlay layer (layer-shell)",
+                       "Wayland 顶层覆盖层（layer-shell）"],
+        "layerShellHint": ["Pour Niri, Hyprland, Sway : affiche les panneaux au-dessus d'un jeu en plein écran et retient leur position. Prend effet au prochain lancement.",
+                           "For Niri, Hyprland, Sway: draws panels over fullscreen games and remembers their position. Takes effect next time Cairn starts.",
+                           "适用于 Niri、Hyprland、Sway：在全屏游戏之上显示面板并记住位置。下次启动 Cairn 时生效。"],
         "handDotsHint": ["Tour d'arrivée, cadeau, vignette. À caler une fois sous son éventail : la position est retenue.",
                          "Arrival turn, gift, tile. Drag it once under their hand: the position is remembered.",
                          "到手回合、赠牌、牌面。在他的手牌下方对齐一次即可，位置会被记住。"],
@@ -1033,6 +1039,31 @@ Window {
                         NeonSwitch {
                             checked: tracker.previewInPanel
                             onToggled: tracker.setPreviewInPanel(checked)
+                        }
+                    }
+
+                    RowLayout {
+                        visible: tracker.layerShellRelevant
+                        Layout.fillWidth: true
+                        ColumnLayout {
+                            spacing: 1
+                            Layout.fillWidth: true
+                            Text {
+                                text: home.tr("layerShell")
+                                color: home.thm.text
+                                font.pixelSize: 12
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: home.tr("layerShellHint")
+                                color: home.thm.textDim
+                                font.pixelSize: 10
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                        NeonSwitch {
+                            checked: tracker.useLayerShell
+                            onToggled: tracker.setUseLayerShell(checked)
                         }
                     }
 

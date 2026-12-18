@@ -167,6 +167,7 @@ class TrackerBridge(QObject):
 
     changed = Signal()
     tilesChanged = Signal()  # des tuiles d'art viennent d'arriver sur disque
+    positionsReset = Signal()  # bouton « Replacer les widgets » cliqué
 
     def __init__(
         self,
@@ -179,6 +180,9 @@ class TrackerBridge(QObject):
         super().__init__(parent)
         self._db = CardsDb.load()
         self._config = Config.load()
+        from .layer_shell import register_overlay_window
+
+        self._layer_shell_active = register_overlay_window(self._config.layer_shell)
         self._logs_root_arg = logs_root
         self._mirror = None if history_path is not None else SESSIONS_DIR
         # Archivage des sessions : jamais en mode replay/tests (history_path
@@ -1689,6 +1693,34 @@ class TrackerBridge(QObject):
         self._config.save()
         self.changed.emit()
 
+    @Property(bool, constant=True)
+    def layerShellActive(self) -> bool:
+        """Vrai si les overlays de cette session utilisent wlr-layer-shell."""
+        return self._layer_shell_active
+
+    @Property(bool, constant=True)
+    def layerShellRelevant(self) -> bool:
+        """Session Wayland hors GNOME avec layer-shell-qt installé."""
+        from .layer_shell import is_layer_shell_available
+
+        return bool(os.environ.get("WAYLAND_DISPLAY")) \
+            and "GNOME" not in os.environ.get("XDG_CURRENT_DESKTOP", "").upper() \
+            and is_layer_shell_available()
+
+    @Property(bool, notify=changed)
+    def useLayerShell(self) -> bool:
+        """Choix layer-shell tel qu'il s'appliquera au PROCHAIN lancement."""
+        from .layer_shell import wants_layer_shell
+
+        env = {k: v for k, v in os.environ.items() if k != "QT_QPA_PLATFORM"}
+        return wants_layer_shell(self._config.layer_shell, env, platform_name="wayland")
+
+    @Slot(bool)
+    def setUseLayerShell(self, on: bool) -> None:
+        self._config.layer_shell = bool(on)
+        self._config.save()
+        self.changed.emit()
+
     @Slot(bool)
     def setPreviewInPanel(self, inside: bool) -> None:
         self._config.preview_in_panel = bool(inside)
@@ -1877,7 +1909,7 @@ class TrackerBridge(QObject):
         """
         from PySide6.QtGui import QGuiApplication
 
-        if QGuiApplication.platformName() == "wayland":
+        if QGuiApplication.platformName() == "wayland" and not self._layer_shell_active:
             return
         if self._config.pos_of(widget) == (max(0, x), max(0, y)):
             return
@@ -1915,6 +1947,7 @@ class TrackerBridge(QObject):
         self._config.widget_pos = {}
         self._config.save()
         self._reset_kwin_positions()
+        self.positionsReset.emit()
         self.changed.emit()
 
     @staticmethod

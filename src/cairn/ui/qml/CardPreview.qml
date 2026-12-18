@@ -1,9 +1,10 @@
 import QtQuick
+import Cairn.Shell 1.0
 
 // Aperçu de carte au survol, dans sa propre fenêtre posée à côté du panneau.
 // Le contenu vit dans CardPreviewBody.qml : avec l'option « aperçu dans le
 // panneau », les panneaux l'affichent chez eux et cette fenêtre reste cachée.
-Window {
+OverlayWindow {
     id: preview
 
     property string cardId: ""
@@ -11,7 +12,8 @@ Window {
     property bool anchorLeft: true   // aperçu posé à gauche de son panneau ?
     property string note: ""
 
-    width: body.width
+    layerScope: "cairn-preview"
+    width: Math.max(1, body.width)
     // jamais 0 : une fenêtre sans hauteur n'est pas mappée par le compositeur
     height: Math.max(1, body.implicitHeight)
     color: "transparent"

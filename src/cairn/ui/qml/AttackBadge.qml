@@ -31,9 +31,7 @@ FloatingWindow {
         border.color: badge.tint
         border.width: 1
 
-        // target: null — sinon le contenu dérive dans la fenêtre à chaque
-        // déplacement jusqu'à sortir du cadre
-        DragHandler { target: null; onActiveChanged: badge.grabbed(active) }
+        OverlayDragHandler { window: badge }
 
         Row {
             anchors.centerIn: parent

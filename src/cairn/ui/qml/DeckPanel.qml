@@ -1,16 +1,20 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
+import Cairn.Shell 1.0
 
-Window {
+OverlayWindow {
     id: root
+    layerScope: "cairn-deck"
     readonly property real u: tracker.panelScale  // échelle réglée au launcher
-    width: 300 * u
+    width: Math.max(1, 300 * u)
     // grandit avec le contenu jusqu'au bas de l'écran, ensuite on défile
-    height: Math.min((Screen.height - 120) / u,
-                     Math.max(content.implicitHeight + 24, apercu.neededHeight)) * u
-    x: Screen.width - width - 24
-    y: 80
+    height: Math.max(1, Math.min((Screen.height - 120) / u,
+                     Math.max(content.implicitHeight + 24, apercu.neededHeight)) * u)
+    defaultX: Math.max(0, Math.round(Screen.width - width - 24))
+    defaultY: 80
+    x: defaultX
+    y: defaultY
     visible: tracker.hsRunning && tracker.inGame
     title: "Cairn · deck"
     color: "transparent"
@@ -71,11 +75,7 @@ Window {
 
                 // le déplacement de fenêtre vit ici : ailleurs il entrerait en
                 // conflit avec le défilement du corps
-                // (target: null — sinon le contenu dérive dans la fenêtre)
-                DragHandler {
-                    target: null
-                    onActiveChanged: if (active) root.startSystemMove()
-                }
+                OverlayDragHandler { window: root }
                 Rectangle { width: 4; height: 30; radius: 2; color: root.accent }
                 ColumnLayout {
                     spacing: 0
@@ -412,13 +412,15 @@ Window {
         // à deux écrans, les panneaux se déplacent à la main mais pas les
         // aperçus : ils portent WindowTransparentForInput, la souris les
         // traverse et on ne peut pas les attraper (issue #1).
-        transientParent: root
+        transientParent: root.layerShellActive ? null : root
         visible: root.visible && root.hoverCard !== "" && !tracker.previewInPanel
         title: "Cairn · aperçu deck"
         cardId: root.hoverCard
         note: root.hoverNote
         opponentSide: false
-        x: root.x - width - 8
-        y: Math.min(root.y + 40, Screen.height - height - 20)
+        overlayX: Math.max(0, Math.round(root.posX - width - 8))
+        overlayY: Math.max(0, Math.round(Math.min(root.posY + 40, Screen.height - height - 20)))
+        x: overlayX
+        y: overlayY
     }
 }
